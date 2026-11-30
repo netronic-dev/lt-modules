@@ -32,6 +32,12 @@ const badWordsValidator = (value) => {
   return !badwords.check(value);
 };
 
+const allowedBudgets = ["€", "$"].flatMap((symbol) => [
+  `${symbol}10,000 - ${symbol}20,000`,
+  `${symbol}20,000 - ${symbol}30,000`,
+  `more than ${symbol}30,000`,
+]);
+
 export const schema = yup
   .object({
     name: yup
@@ -54,7 +60,7 @@ export const schema = yup
         value: yup
           .string()
           .oneOf(
-            ["$10,000 - $20,000", "$20,000 - $30,000", "more than $30,000"],
+            allowedBudgets,
             "Invalid budget value"
           )
           .required("Budget is required"),
