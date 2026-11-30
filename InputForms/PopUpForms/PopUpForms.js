@@ -6,7 +6,7 @@ import { isValidPhoneNumber } from "react-phone-number-input";
 import { debounce } from "lodash";
 
 import { useRouter } from "next/router";
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useMemo } from "react";
 import Dropdown from "react-dropdown";
 import ReactGA from "react-ga4";
 // import Turnstile from "../../../lt-modules/functions/Turnstile";
@@ -21,7 +21,8 @@ import { postData } from "../../functions/postData";
 import style from "../forms.module.scss";
 import { icons } from "../icons/icons";
 import { sendEventToConversionApi } from "../../functions/sendFbPageView";
-import { selectOptions } from "../../../constants/globalConstants";
+import { getBudgetOptionsByCurrency } from "../../../constants/globalConstants";
+import { isEuropeanCountry } from "../../../lt-modules/functions/isEuropeanCountry";
 import { generateUUID } from "../../functions/generateUUID";
 import { handleServerErrors } from "../../functions/handleServerErrors";
 
@@ -113,7 +114,7 @@ const DropdownIndicator = (props) => {
 
 export function PopUpNamePhone(props) {
   const [regionCode, setRegionCode] = useState();
-
+  const [isEuroCurrency, setIsEuroCurrency] = useState(false);
   const router = useRouter();
   const modal = useModals();
   const dispatch = useDispatch();
@@ -223,6 +224,45 @@ export function PopUpNamePhone(props) {
       ? setRegionCode(modal?.region.toLowerCase())
       : setRegionCode("us");
   }, [modal.region]);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    const detectCurrency = async () => {
+      if (modal?.region) {
+        if (isMounted) {
+          setIsEuroCurrency(isEuropeanCountry(modal.region));
+        }
+        return;
+      }
+
+      try {
+        const location = await getLocationData();
+        if (isMounted && location?.country) {
+          setIsEuroCurrency(isEuropeanCountry(location.country));
+        }
+      } catch {
+        if (isMounted) {
+          setIsEuroCurrency(false);
+        }
+      }
+    };
+
+    detectCurrency();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [modal?.region]);
+
+  const budgetOptions = useMemo(
+    () => getBudgetOptionsByCurrency(isEuroCurrency),
+    [isEuroCurrency],
+  );
+
+  useEffect(() => {
+    setValue("budget", undefined, { shouldValidate: false });
+  }, [isEuroCurrency, setValue]);
 
   return (
     <div className={style.inputs_block_out}>
@@ -342,7 +382,7 @@ export function PopUpNamePhone(props) {
                 <Select
                   {...field}
                   placeholder={props.budgetPlaceholder}
-                  options={selectOptions}
+                  options={budgetOptions}
                   isSearchable={false}
                   components={{ DropdownIndicator }}
                   onMenuOpen={handleMenuOpen}
@@ -654,7 +694,7 @@ export function PopUpEmail(props) {
 export function PopUpEmailPhone(props) {
   const [regionCode, setRegionCode] = useState();
   const [menuIsOpen, setMenuIsOpen] = useState(false);
-
+  const [isEuroCurrency, setIsEuroCurrency] = useState(false);
   const router = useRouter();
   const modal = useModals();
   const queryParams = useSelector(searchParams);
@@ -783,6 +823,45 @@ export function PopUpEmailPhone(props) {
       }
     }
   };
+
+  useEffect(() => {
+    let isMounted = true;
+
+    const detectCurrency = async () => {
+      if (modal?.region) {
+        if (isMounted) {
+          setIsEuroCurrency(isEuropeanCountry(modal.region));
+        }
+        return;
+      }
+
+      try {
+        const location = await getLocationData();
+        if (isMounted && location?.country) {
+          setIsEuroCurrency(isEuropeanCountry(location.country));
+        }
+      } catch {
+        if (isMounted) {
+          setIsEuroCurrency(false);
+        }
+      }
+    };
+
+    detectCurrency();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [modal?.region]);
+
+  const budgetOptions = useMemo(
+    () => getBudgetOptionsByCurrency(isEuroCurrency),
+    [isEuroCurrency],
+  );
+
+  useEffect(() => {
+    setValue("budget", undefined, { shouldValidate: false });
+  }, [isEuroCurrency, setValue]);
 
   return (
     <div className={style.inputs_block_out}>
@@ -904,7 +983,7 @@ export function PopUpEmailPhone(props) {
                   <Select
                     {...field}
                     placeholder={props.budgetPlaceholder}
-                    options={selectOptions}
+                    options={budgetOptions}
                     isSearchable={false}
                     components={{ DropdownIndicator }}
                     onMenuOpen={handleMenuOpen}
@@ -987,7 +1066,7 @@ export function PopUpEmailPhone(props) {
 export function PopUpEvent(props) {
   const [regionCode, setRegionCode] = useState();
   const [menuIsOpen, setMenuIsOpen] = useState(false);
-
+  const [isEuroCurrency, setIsEuroCurrency] = useState(false);
   const router = useRouter();
   const modal = useModals();
   const dispatch = useDispatch();
@@ -1117,6 +1196,45 @@ export function PopUpEvent(props) {
     }
   };
 
+useEffect(() => {
+  let isMounted = true;
+
+  const detectCurrency = async () => {
+    if (modal?.region) {
+      if (isMounted) {
+        setIsEuroCurrency(isEuropeanCountry(modal.region));
+      }
+      return;
+    }
+
+    try {
+      const location = await getLocationData();
+      if (isMounted && location?.country) {
+        setIsEuroCurrency(isEuropeanCountry(location.country));
+      }
+    } catch {
+      if (isMounted) {
+        setIsEuroCurrency(false);
+      }
+    }
+  };
+
+  detectCurrency();
+
+  return () => {
+    isMounted = false;
+  };
+}, [modal?.region]);
+
+const budgetOptions = useMemo(
+  () => getBudgetOptionsByCurrency(isEuroCurrency),
+  [isEuroCurrency],
+);
+
+useEffect(() => {
+  setValue("budget", undefined, { shouldValidate: false });
+}, [isEuroCurrency, setValue]);
+
   return (
     <div className={style.inputs_block_out}>
       <div className={style.close_block} onClick={props.closeClick}></div>
@@ -1235,7 +1353,7 @@ export function PopUpEvent(props) {
                   <Select
                     {...field}
                     placeholder={props.budgetPlaceholder}
-                    options={selectOptions}
+                    options={budgetOptions}
                     isSearchable={false}
                     components={{ DropdownIndicator }}
                     onMenuOpen={handleMenuOpen}
@@ -1318,6 +1436,7 @@ export function PopUpNameEmail(props) {
   const [menuIsOpen, setMenuIsOpen] = useState(false);
   const [regionCode, setRegionCode] = useState();
   const eventId = generateUUID();
+  const [isEuroCurrency, setIsEuroCurrency] = useState(false);
   // const [turnstileToken, setTurnstileToken] = useState("");
   // const formRenderTime = useRef(Date.now());
 
@@ -1445,6 +1564,45 @@ export function PopUpNameEmail(props) {
   const handleMenuOpen = () => setMenuIsOpen(true);
   const handleMenuClose = () => setMenuIsOpen(false);
 
+  useEffect(() => {
+    let isMounted = true;
+
+    const detectCurrency = async () => {
+      if (modal?.region) {
+        if (isMounted) {
+          setIsEuroCurrency(isEuropeanCountry(modal.region));
+        }
+        return;
+      }
+
+      try {
+        const location = await getLocationData();
+        if (isMounted && location?.country) {
+          setIsEuroCurrency(isEuropeanCountry(location.country));
+        }
+      } catch {
+        if (isMounted) {
+          setIsEuroCurrency(false);
+        }
+      }
+    };
+
+    detectCurrency();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [modal?.region]);
+
+  const budgetOptions = useMemo(
+    () => getBudgetOptionsByCurrency(isEuroCurrency),
+    [isEuroCurrency],
+  );
+
+  useEffect(() => {
+    setValue("budget", undefined, { shouldValidate: false });
+  }, [isEuroCurrency, setValue]);
+
   return (
     <div className={style.inputs_block_out}>
       <div className={style.close_block} onClick={props.closeClick}></div>
@@ -1561,7 +1719,7 @@ export function PopUpNameEmail(props) {
                     aria-label="Change budget"
                     {...field}
                     placeholder={props.budgetPlaceholder}
-                    options={selectOptions}
+                    options={budgetOptions}
                     isSearchable={false}
                     components={{ DropdownIndicator }}
                     onMenuOpen={handleMenuOpen}

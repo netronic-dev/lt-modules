@@ -10,14 +10,15 @@ import { useDispatch, useSelector } from "react-redux";
 import ReactGA from "react-ga4";
 import PhoneInput from "react-phone-input-2";
 import "react-phone-input-2/lib/style.css";
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useMemo } from "react";
 // import Turnstile from "../../../lt-modules/functions/Turnstile";
 import { useModals } from "../../../context/ModalsProvider.js";
 import axios from "axios";
 import { searchParams } from "../../../store/searchParamsSlice.js";
 import { sendEventToConversionApi } from "../../functions/sendFbPageView.js";
 import { schema } from "../../../Layouts/validate.js";
-import { selectOptions } from "../../../constants/globalConstants";
+import { getBudgetOptionsByCurrency } from "../../../constants/globalConstants";
+import { isEuropeanCountry } from "../../../lt-modules/functions/isEuropeanCountry";
 import { icons } from "../icons/icons";
 import { setUserData } from "../../../store/actions/userData.js";
 import { generateUUID } from "../../functions/generateUUID";
@@ -128,6 +129,7 @@ const themeFormTheme = {
 
 export function ThemeForm(props) {
   const [regionCode, setRegionCode] = useState();
+  const [isEuroCurrency, setIsEuroCurrency] = useState(false);
   const [menuIsOpen, setMenuIsOpen] = useState(false);
   const router = useRouter();
   const dispatch = useDispatch();
@@ -341,6 +343,45 @@ export function ThemeForm(props) {
       : setRegionCode("us");
   }, [modal.region]);
 
+  useEffect(() => {
+    let isMounted = true;
+
+    const detectCurrency = async () => {
+      if (modal?.region) {
+        if (isMounted) {
+          setIsEuroCurrency(isEuropeanCountry(modal.region));
+        }
+        return;
+      }
+
+      try {
+        const location = await getLocationData();
+        if (isMounted && location?.country) {
+          setIsEuroCurrency(isEuropeanCountry(location.country));
+        }
+      } catch {
+        if (isMounted) {
+          setIsEuroCurrency(false);
+        }
+      }
+    };
+
+    detectCurrency();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [modal?.region]);
+
+  const budgetOptions = useMemo(
+    () => getBudgetOptionsByCurrency(isEuroCurrency),
+    [isEuroCurrency],
+  );
+
+  useEffect(() => {
+    setValue("budget", undefined, { shouldValidate: false });
+  }, [isEuroCurrency, setValue]);
+
   return (
     <div>
       <form
@@ -450,7 +491,7 @@ export function ThemeForm(props) {
                 aria-label="Budget"
                 {...field}
                 placeholder={props.budgetPlaceholder}
-                options={selectOptions}
+                options={budgetOptions}
                 isSearchable={false}
                 components={{ DropdownIndicator }}
                 onMenuOpen={handleMenuOpen}
@@ -548,6 +589,7 @@ export function ThemeFormAll(props) {
   const [menuIsOpen, setMenuIsOpen] = useState(false);
   const dispatch = useDispatch();
   const eventId = generateUUID();
+  const [isEuroCurrency, setIsEuroCurrency] = useState(false);
   // const [turnstileToken, setTurnstileToken] = useState("");
   // const formRenderTime = useRef(Date.now());
 
@@ -677,6 +719,45 @@ export function ThemeFormAll(props) {
     }
   };
 
+  useEffect(() => {
+    let isMounted = true;
+
+    const detectCurrency = async () => {
+      if (modal?.region) {
+        if (isMounted) {
+          setIsEuroCurrency(isEuropeanCountry(modal.region));
+        }
+        return;
+      }
+
+      try {
+        const location = await getLocationData();
+        if (isMounted && location?.country) {
+          setIsEuroCurrency(isEuropeanCountry(location.country));
+        }
+      } catch {
+        if (isMounted) {
+          setIsEuroCurrency(false);
+        }
+      }
+    };
+
+    detectCurrency();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [modal?.region]);
+
+  const budgetOptions = useMemo(
+    () => getBudgetOptionsByCurrency(isEuroCurrency),
+    [isEuroCurrency],
+  );
+
+  useEffect(() => {
+    setValue("budget", undefined, { shouldValidate: false });
+  }, [isEuroCurrency, setValue]);
+
   return (
     <div>
       <form
@@ -788,7 +869,7 @@ export function ThemeFormAll(props) {
                 placeholder={
                   props.budgetPlaceholder ? props.budgetPlaceholder : "Budget*"
                 }
-                options={selectOptions}
+                options={budgetOptions}
                 isSearchable={false}
                 components={{ DropdownIndicator }}
                 onMenuOpen={handleMenuOpen}
