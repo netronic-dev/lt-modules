@@ -30,7 +30,7 @@ export const sendEventToConversionApi = async (
   siteName,
   eventName,
   userData = {},
-  eventId
+  eventId,
 ) => {
   const userLocationData = (await getLocationData()) || {};
   const userAgent = navigator.userAgent;
@@ -59,15 +59,12 @@ export const sendEventToConversionApi = async (
   };
 
   try {
-    await axios.post(
-      "https://back.netronic.net/facebook/event",
-      eventPayload,
-      {
-        headers: {
-          "Content-Type": "application/json",
-        },
-      }
-    );
+    await axios.post("https://back.netronic.net/facebook/event", eventPayload, {
+      headers: {
+        "Content-Type": "application/json",
+      },
+    });
+    console.log(`✅ Facebook event "${eventName}" sent successfully`);
   } catch (error) {
     await axios.post("https://back.netronic.net/telegram/send-error-message", {
       message: `❌ Error sending Facebook event ${window.location.hostname}: ${error}`,
