@@ -59,7 +59,7 @@ export const sendEventToConversionApi = async (
   };
 
   try {
-    const response = await axios.post(
+    await axios.post(
       "https://back.netronic.net/facebook/event",
       eventPayload,
       {
@@ -67,11 +67,6 @@ export const sendEventToConversionApi = async (
           "Content-Type": "application/json",
         },
       }
-    );
-
-    console.log(
-      `✅ Facebook event "${eventName}" sent successfully:`,
-      response.data
     );
   } catch (error) {
     await axios.post("https://back.netronic.net/telegram/send-error-message", {
