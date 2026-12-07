@@ -21,7 +21,7 @@ import { generateUUID } from "../../functions/generateUUID";
 import { handleServerFormErrors } from "../../functions/handleServerFormErrors";
 import { Icon } from "../../../components/Icon";
 
-const Form = ({ thank_you_page_url, onClick }) => {
+const Form = ({ onClick }) => {
   const [regionCode, setRegionCode] = useState("");
   const modals = useModals();
   const router = useRouter();
