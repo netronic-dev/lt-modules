@@ -92,6 +92,7 @@ export async function postData(
     agreementToReceiveSms: values.agreementToReceiveSms || false,
     turnstileToken: values.turnstileToken || "",
     honeypot_check: values.honeypot_check || "",
+    currency: values.currency || "",
   };
   return await axios.post(url, data);
 }
