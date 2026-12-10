@@ -93,6 +93,7 @@ export async function postData(
     turnstileToken: values.turnstileToken || "",
     honeypot_check: values.honeypot_check || "",
     currency: values.currency || "",
+    webinarInfo: values.webinarInfo || "",
     usesBookingSystem: values.usesBookingSystem || "",
   };
   return await axios.post(url, data);
